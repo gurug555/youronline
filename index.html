@@ -307,7 +307,7 @@
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
         <div>
           <h2 class="text-lg font-bold text-white">Admin Studio</h2>
-          <p class="text-xs text-slate-400">Bulk CSV / JSON Import + Manage Videos + Publish Live</p>
+          <p class="text-xs text-slate-400">Bulk CSV / JSON Import + Edit Categories + Publish Live</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="lockAdminBtn" type="button" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700 transition">
@@ -347,7 +347,7 @@
               </button>
             </div>
           </div>
-          <div id="adminVideoList" class="max-h-64 overflow-y-auto divide-y divide-slate-800/80 border border-slate-800 rounded-lg bg-slate-900/50"></div>
+          <div id="adminVideoList" class="max-h-96 overflow-y-auto divide-y divide-slate-800/80 border border-slate-800 rounded-lg bg-slate-900/50"></div>
         </div>
 
         <!-- Password Hash Generator Helper -->
@@ -389,7 +389,7 @@
     const ADMIN_PASS_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
     const ADMIN_SESSION_KEY = 'yourpo_admin_unlocked_v1';
 
-    // 36 Approved Categories (General excluded)
+    // 36 Approved Categories (A-Z)
     const APPROVED_CATEGORIES = [
       'Amateur', 'Anal', 'Asian', 'BBW', 'BDSM', 'Big Ass', 'Big Tits', 'Blonde',
       'Blowjob', 'Brunette', 'Casting', 'College', 'Compilation', 'Cosplay',
@@ -547,7 +547,6 @@
       return parts.length ? parts : [];
     }
 
-    // Extract Performer Names from item.performers OR Title ("Studio_Actor 1, Actor 2 - Scene Title")
     function extractPerformers(title, explicitPerformers) {
       if (Array.isArray(explicitPerformers) && explicitPerformers.length) {
         return explicitPerformers.map(p => {
@@ -670,7 +669,11 @@
         }
       };
 
-      parseTags(rawCategory, '').forEach(addIfValid);
+      if (Array.isArray(rawCategory)) {
+        rawCategory.forEach(addIfValid);
+      } else {
+        parseTags(rawCategory, '').forEach(addIfValid);
+      }
       tagsList.forEach(addIfValid);
 
       if (!found.length) {
@@ -714,7 +717,7 @@
         : parseTags(item.tags, defaultTags);
 
       const tags = extractAutoTags(title, baseTags, performerNamesSet);
-      const categories = resolveValidCategories(item.category, baseTags, title);
+      const categories = resolveValidCategories(item.categories || item.category, baseTags, title);
       const category = categories.join(', ');
 
       const rawViews = Number(item.views);
@@ -771,15 +774,31 @@
 
     function getCategoryStats() {
       const map = new Map();
+      // Initialize all 36 approved categories so page never shows blank
+      APPROVED_CATEGORIES.forEach(cat => {
+        map.set(cat, { name: cat, count: 0, thumb: FALLBACK_SVG });
+      });
+
       STATE.videos.forEach(v => {
-        (v.categories || []).forEach(c => {
-          if (!map.has(c)) {
-            map.set(c, { name: c, count: 0, thumb: v.thumb || FALLBACK_SVG });
+        const vCats = (v.categories && v.categories.length) ? v.categories : resolveValidCategories(v.category, v.tags || [], v.title);
+        vCats.forEach(c => {
+          const exact = APPROVED_CAT_MAP.get(String(c).trim().toLowerCase()) || c;
+          if (!map.has(exact)) {
+            map.set(exact, { name: exact, count: 0, thumb: v.thumb || FALLBACK_SVG });
           }
-          map.get(c).count++;
+          const entry = map.get(exact);
+          if (entry.thumb === FALLBACK_SVG && v.thumb) {
+            entry.thumb = v.thumb;
+          }
+          entry.count++;
         });
       });
-      return Array.from(map.values()).sort((a, b) => b.count - a.count);
+
+      // Active categories with videos first (sorted by count), then remaining A-Z
+      return Array.from(map.values()).sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.name.localeCompare(b.name);
+      });
     }
 
     function getTagStats() {
@@ -823,16 +842,18 @@
 
       const cats = getCategoryStats();
       const grid = document.getElementById('categoriesDirectoryGrid');
+      if (!grid) return;
+
       grid.innerHTML = cats.map(cat => `
         <a href="${escapeHtml(buildPageUrl({ category: cat.name }))}" class="group bg-slate-900 border border-slate-800 hover:border-brand-500/60 rounded-xl overflow-hidden transition flex flex-col">
           <div class="relative aspect-video bg-slate-950 overflow-hidden">
             <img src="${escapeHtml(cat.thumb)}" alt="${escapeHtml(cat.name)}" loading="lazy"
                  onerror="this.onerror=null; this.src='${FALLBACK_SVG}';"
-                 class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition duration-300" />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
+                 class="w-full h-full object-cover ${cat.count > 0 ? 'opacity-85 group-hover:opacity-100' : 'opacity-40'} group-hover:scale-105 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent"></div>
             <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
               <span class="text-sm sm:text-base font-bold text-white group-hover:text-brand-400 transition truncate">${escapeHtml(cat.name)}</span>
-              <span class="bg-brand-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0">${cat.count}</span>
+              <span class="${cat.count > 0 ? 'bg-brand-600 text-white' : 'bg-slate-800 text-slate-400'} text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0">${cat.count}</span>
             </div>
           </div>
         </a>
@@ -849,6 +870,10 @@
 
       const tags = getTagStats();
       const grid = document.getElementById('tagsDirectoryGrid');
+      if (!tags.length) {
+        grid.innerHTML = '<p class="text-sm text-slate-400">No tags available yet.</p>';
+        return;
+      }
       grid.innerHTML = tags.map(item => `
         <a href="${escapeHtml(buildPageUrl({ tag: item.tag }))}" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-brand-600 text-slate-200 hover:text-white border border-slate-700 hover:border-brand-500 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-full transition">
           <span>#${escapeHtml(item.tag)}</span>
@@ -1352,12 +1377,41 @@
       showToast(`Imported ${added} videos! Click Publish Live.`);
     }
 
+    function addCategoryToVideo(videoId, newCat) {
+      if (!newCat) return;
+      const vid = STATE.videos.find(v => String(v.id) === String(videoId));
+      if (!vid) return;
+      if (!Array.isArray(vid.categories)) vid.categories = [];
+      if (!vid.categories.includes(newCat)) {
+        vid.categories.push(newCat);
+        vid.category = vid.categories.join(', ');
+        renderCurrentPage();
+        renderAdminList();
+        showToast(`Added "${newCat}" category`);
+      }
+    }
+
+    function removeCategoryFromVideo(videoId, catToRemove) {
+      const vid = STATE.videos.find(v => String(v.id) === String(videoId));
+      if (!vid || !Array.isArray(vid.categories)) return;
+      vid.categories = vid.categories.filter(c => c !== catToRemove);
+      vid.category = vid.categories.join(', ');
+      renderCurrentPage();
+      renderAdminList();
+      showToast(`Removed "${catToRemove}" category`);
+    }
+
     function renderAdminList() {
       const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
       const listEl = document.getElementById('adminVideoList');
       document.getElementById('manageCountLabel').textContent = `Manage Videos (${STATE.videos.length})`;
 
-      const matches = STATE.videos.filter(v => !q || v.title.toLowerCase().includes(q));
+      const matches = STATE.videos.filter(v =>
+        !q ||
+        v.title.toLowerCase().includes(q) ||
+        (v.categories || []).some(c => c.toLowerCase().includes(q))
+      );
+
       if (!matches.length) {
         listEl.innerHTML = '<p class="p-4 text-xs text-slate-400 text-center">No videos in list.</p>';
         return;
@@ -1365,24 +1419,59 @@
 
       listEl.innerHTML = matches.map(v => {
         const metaParts = [
-          v.category,
           v.resolution,
           v.duration,
           v.views > 0 ? `${formatViews(v.views)} views` : ''
         ].filter(Boolean);
+
+        const currentCats = Array.isArray(v.categories) ? v.categories : [];
+        const catPillsHtml = currentCats.map(c => `
+          <span class="inline-flex items-center gap-1 bg-brand-600/20 text-brand-300 border border-brand-500/40 text-[11px] font-semibold px-2 py-0.5 rounded-full">
+            <span>📂 ${escapeHtml(c)}</span>
+            <button type="button" data-vid="${escapeHtml(v.id)}" data-cat="${escapeHtml(c)}"
+                    class="remove-cat-btn text-brand-300 hover:text-white font-bold ml-0.5 leading-none" title="Remove category">×</button>
+          </span>
+        `).join('');
+
+        const availableOptions = APPROVED_CATEGORIES
+          .filter(c => !currentCats.includes(c))
+          .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+          .join('');
+
         return `
-        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs">
-          <div class="min-w-0 flex-1">
-            <p class="font-medium text-slate-100 truncate">${escapeHtml(v.title)}</p>
-            <p class="text-[11px] text-slate-400 truncate">${metaParts.join(' • ')}</p>
+        <div class="flex items-start justify-between gap-3 px-3.5 py-3 text-xs">
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <p class="font-semibold text-slate-100 truncate" title="${escapeHtml(v.title)}">${escapeHtml(v.title)}</p>
+            ${metaParts.length ? `<p class="text-[11px] text-slate-400">${metaParts.join(' • ')}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              ${catPillsHtml}
+              <select data-vid="${escapeHtml(v.id)}"
+                      class="add-cat-select bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-full px-2.5 py-0.5 text-[11px] focus:outline-none focus:border-brand-500 cursor-pointer">
+                <option value="">+ Add Category...</option>
+                ${availableOptions}
+              </select>
+            </div>
           </div>
           <button type="button" data-del="${escapeHtml(v.id)}"
-                  class="del-vid-btn bg-rose-900/60 hover:bg-rose-700 text-rose-200 px-2.5 py-1 rounded-md shrink-0 transition">
+                  class="del-vid-btn bg-rose-900/60 hover:bg-rose-700 text-rose-200 px-2.5 py-1 rounded-md shrink-0 transition mt-0.5">
             Delete
           </button>
         </div>
       `;
       }).join('');
+
+      listEl.querySelectorAll('.add-cat-select').forEach(sel => {
+        sel.addEventListener('change', e => {
+          const val = e.target.value;
+          if (val) addCategoryToVideo(sel.dataset.vid, val);
+        });
+      });
+
+      listEl.querySelectorAll('.remove-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          removeCategoryFromVideo(btn.dataset.vid, btn.dataset.cat);
+        });
+      });
 
       listEl.querySelectorAll('.del-vid-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1400,7 +1489,8 @@
         id: v.id,
         title: v.title,
         performers: v.performers,
-        category: v.category,
+        category: (v.categories && v.categories[0]) ? v.categories[0] : v.category,
+        categories: v.categories,
         tags: v.tags,
         thumbnail: v.thumb,
         resolution: v.resolution,
