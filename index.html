@@ -122,6 +122,31 @@
         <span class="text-xs text-emerald-100">Unlock</span>
       </button>
     </div>
+
+    <!-- Front A-Z Alphabet Strip Bar (Always Accessible on Front) -->
+    <div class="bg-slate-950/95 border-t border-slate-800/80">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">🏷️ Tags A–Z:</span>
+        <div id="frontAlphabetBar" class="flex items-center gap-1 shrink-0"></div>
+        <button id="closeAlphaDrawerBtn" type="button" class="hidden ml-auto text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700 shrink-0 transition">
+          ✕ Close
+        </button>
+      </div>
+      <!-- Expandable Mini Tab Panel for Selected Letter Tags -->
+      <div id="frontAlphaDrawer" class="hidden border-t border-slate-800 bg-slate-900/98 shadow-2xl">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="alphaDrawerLetterBadge" class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-brand-600 text-white text-xs font-extrabold">A</span>
+              <span id="alphaDrawerTitle" class="text-xs sm:text-sm font-semibold text-white">Tags starting with A</span>
+              <span id="alphaDrawerCount" class="text-[11px] text-slate-400"></span>
+            </div>
+            <a href="index.html?tab=tags" class="text-[11px] text-brand-400 hover:underline">View All Tags →</a>
+          </div>
+          <div id="alphaDrawerTagsList" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
   </header>
 
   <!-- Main Content -->
@@ -151,15 +176,16 @@
           <div id="categoriesDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></div>
         </section>
 
-        <!-- Dedicated Tags Directory Page (Compact Single-Page A-Z Grid) -->
+        <!-- Dedicated Tags Directory Page (Interactive A-Z Tabs + List) -->
         <section id="tagsDirectorySection" class="hidden mb-10 space-y-4">
           <div class="flex items-center justify-between gap-3 flex-wrap border-b border-slate-800 pb-3">
             <div>
               <h1 class="text-xl sm:text-2xl font-bold text-white">All Tags (A–Z)</h1>
-              <p class="text-xs text-slate-400 mt-0.5">Browse all tags alphabetically on one page</p>
+              <p class="text-xs text-slate-400 mt-0.5">Click any letter tab to filter tags alphabetically</p>
             </div>
             <a href="index.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition">← Back to Home</a>
           </div>
+          <div id="tagsPageLetterTabs" class="flex flex-wrap gap-1.5"></div>
           <div id="tagsDirectoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2.5"></div>
         </section>
 
@@ -262,7 +288,7 @@
       </div>
 
       <!-- Zone 5: 160x600 Sidebar Banner Ad -->
-      <aside class="ad-box-isolated hidden lg:flex flex-col items-center justify-center shrink-0 w-[176px] min-h-[612px] sticky top-24 bg-slate-900/60 border border-slate-800 rounded-xl p-1.5 overflow-hidden">
+      <aside class="ad-box-isolated hidden lg:flex flex-col items-center justify-center shrink-0 w-[176px] min-h-[612px] sticky top-28 bg-slate-900/60 border border-slate-800 rounded-xl p-1.5 overflow-hidden">
         <script>
           atOptions = {
             'key' : '58b8868202e44dc8ea861ccc8d62b9c7',
@@ -398,6 +424,7 @@
       'Massage', 'Mature', 'MILF', 'POV', 'Public', 'Redhead', 'Solo', 'Teen', 'Uniform'
     ];
     const APPROVED_CAT_MAP = new Map(APPROVED_CATEGORIES.map(c => [c.toLowerCase(), c]));
+    const ALPHABET_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('');
 
     function buildPageUrl(paramsObj = {}) {
       const url = new URL('index.html', window.location.href);
@@ -465,7 +492,7 @@
         id: 'demo_1',
         title: 'StudioOne_Elena_Rostova - Midnight Lounge 3x3 Preview',
         category: 'MILF',
-        tags: ['StudioOne', '4K', 'POV'],
+        tags: ['StudioOne', '4K', 'POV', 'Amateur', 'Blonde'],
         thumb: make3x3PreviewSvg('3×3 GRID PREVIEW • SAMPLE 01', '#ef4444'),
         resolution: '4K',
         duration: '28:45',
@@ -490,7 +517,9 @@
       filterValue: URL_PARAMS.get('category') || URL_PARAMS.get('tag') || URL_PARAMS.get('performer') || 'All',
       sortBy: URL_PARAMS.get('sort') || 'date',
       page: Math.max(1, parseInt(URL_PARAMS.get('page') || '1', 10) || 1),
-      perPage: 24
+      perPage: 24,
+      selectedAlphaLetter: null,
+      tagsPageLetter: 'ALL'
     };
 
     const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
@@ -752,6 +781,7 @@
 
     function applyVideoList(list) {
       STATE.videos = list.map((v, idx) => normalizeVideoItem(v, idx));
+      renderFrontAlphabetBar();
       renderCurrentPage();
     }
 
@@ -811,6 +841,98 @@
         .map(([tag, count]) => ({ tag, count }));
     }
 
+    function getTagsGroupedByLetter() {
+      const tags = getTagStats();
+      const groups = new Map();
+      ALPHABET_LETTERS.forEach(l => groups.set(l, []));
+      tags.forEach(item => {
+        const firstChar = item.tag.trim().charAt(0).toUpperCase();
+        const letter = /^[A-Z]$/.test(firstChar) ? firstChar : '#';
+        groups.get(letter).push(item);
+      });
+      return groups;
+    }
+
+    // Front A-Z Bar + Mini Tab Drawer
+    function renderFrontAlphabetBar() {
+      const bar = document.getElementById('frontAlphabetBar');
+      if (!bar) return;
+      const groups = getTagsGroupedByLetter();
+
+      bar.innerHTML = ALPHABET_LETTERS.map(letter => {
+        const list = groups.get(letter) || [];
+        const hasTags = list.length > 0;
+        const isSelected = STATE.selectedAlphaLetter === letter;
+        let cls = 'w-6 h-6 rounded text-[11px] font-bold transition flex items-center justify-center shrink-0 ';
+        if (isSelected) {
+          cls += 'bg-brand-600 text-white shadow';
+        } else if (hasTags) {
+          cls += 'bg-slate-800 hover:bg-brand-600 text-slate-200 hover:text-white border border-slate-700/80 cursor-pointer';
+        } else {
+          cls += 'bg-slate-900/50 text-slate-600 border border-slate-800/60 cursor-not-allowed';
+        }
+        return `<button type="button" data-alpha="${letter}" ${hasTags ? '' : 'disabled'} class="${cls}" title="${hasTags ? `${list.length} tag(s)` : 'No tags'}">${letter}</button>`;
+      }).join('');
+
+      bar.querySelectorAll('button[data-alpha]:not([disabled])').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const letter = btn.dataset.alpha;
+          if (STATE.selectedAlphaLetter === letter) {
+            closeFrontAlphaDrawer();
+          } else {
+            openFrontAlphaDrawer(letter);
+          }
+        });
+      });
+    }
+
+    function openFrontAlphaDrawer(letter) {
+      STATE.selectedAlphaLetter = letter;
+      renderFrontAlphabetBar();
+
+      const groups = getTagsGroupedByLetter();
+      const list = groups.get(letter) || [];
+      const drawer = document.getElementById('frontAlphaDrawer');
+      const closeBtn = document.getElementById('closeAlphaDrawerBtn');
+
+      document.getElementById('alphaDrawerLetterBadge').textContent = letter;
+      document.getElementById('alphaDrawerTitle').textContent =
+        letter === '#' ? 'Tags starting with Numbers / Symbols' : `Tags starting with "${letter}"`;
+      document.getElementById('alphaDrawerCount').textContent = `(${list.length})`;
+
+      const listBox = document.getElementById('alphaDrawerTagsList');
+      listBox.innerHTML = list.map(item => `
+        <a href="${escapeHtml(buildPageUrl({ tag: item.tag }))}"
+           class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-brand-600 text-slate-200 hover:text-white border border-slate-700 hover:border-brand-500 text-xs font-medium px-2.5 py-1 rounded-full transition">
+          <span>#${escapeHtml(item.tag)}</span>
+          <span class="bg-slate-900/90 text-slate-400 text-[10px] px-1.5 py-0.2 rounded-full">${item.count}</span>
+        </a>
+      `).join('');
+
+      drawer.classList.remove('hidden');
+      closeBtn.classList.remove('hidden');
+    }
+
+    function closeFrontAlphaDrawer() {
+      STATE.selectedAlphaLetter = null;
+      renderFrontAlphabetBar();
+      document.getElementById('frontAlphaDrawer').classList.add('hidden');
+      document.getElementById('closeAlphaDrawerBtn').classList.add('hidden');
+    }
+
+    document.getElementById('closeAlphaDrawerBtn').addEventListener('click', closeFrontAlphaDrawer);
+
+    document.addEventListener('click', e => {
+      const drawer = document.getElementById('frontAlphaDrawer');
+      const bar = document.getElementById('frontAlphabetBar');
+      if (drawer && !drawer.classList.contains('hidden') &&
+          !drawer.contains(e.target) &&
+          bar && !bar.contains(e.target)) {
+        closeFrontAlphaDrawer();
+      }
+    });
+
     function updateNavButtons() {
       const activeTab = STATE.tab === 'categories' || STATE.filterType === 'category'
         ? 'categories'
@@ -866,22 +988,45 @@
       document.getElementById('videoListingSection').classList.add('hidden');
       document.getElementById('paginationBar').innerHTML = '';
 
-      const tags = getTagStats();
+      const groups = getTagsGroupedByLetter();
+      const tabsBar = document.getElementById('tagsPageLetterTabs');
       const grid = document.getElementById('tagsDirectoryGrid');
-      if (!tags.length) {
+
+      const tabLetters = ['ALL', ...ALPHABET_LETTERS];
+      tabsBar.innerHTML = tabLetters.map(l => {
+        const count = l === 'ALL' ? getTagStats().length : (groups.get(l) || []).length;
+        const active = STATE.tagsPageLetter === l;
+        return `
+          <button type="button" data-tab-letter="${l}" ${count === 0 && l !== 'ALL' ? 'disabled' : ''}
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                    active
+                      ? 'bg-brand-600 text-white border-brand-500'
+                      : count > 0 || l === 'ALL'
+                        ? 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700'
+                        : 'bg-slate-950 text-slate-600 border-slate-900 cursor-not-allowed'
+                  }">
+            ${l}
+          </button>
+        `;
+      }).join('');
+
+      tabsBar.querySelectorAll('button[data-tab-letter]:not([disabled])').forEach(btn => {
+        btn.addEventListener('click', () => {
+          STATE.tagsPageLetter = btn.dataset.tabLetter;
+          renderTagsPage();
+        });
+      });
+
+      const entriesToShow = Array.from(groups.entries()).filter(([letter, list]) =>
+        list.length > 0 && (STATE.tagsPageLetter === 'ALL' || STATE.tagsPageLetter === letter)
+      );
+
+      if (!entriesToShow.length) {
         grid.innerHTML = '<p class="text-sm text-slate-400 col-span-full">No tags available yet.</p>';
         return;
       }
 
-      const groups = new Map();
-      tags.forEach(item => {
-        const firstChar = item.tag.trim().charAt(0).toUpperCase();
-        const letter = /^[A-Z]$/.test(firstChar) ? firstChar : '#';
-        if (!groups.has(letter)) groups.set(letter, []);
-        groups.get(letter).push(item);
-      });
-
-      grid.innerHTML = Array.from(groups.entries()).map(([letter, list]) => `
+      grid.innerHTML = entriesToShow.map(([letter, list]) => `
         <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 flex flex-col">
           <div class="flex items-center justify-between pb-1 mb-1 border-b border-slate-800">
             <span class="text-xs font-extrabold text-brand-400">${letter}</span>
@@ -1392,6 +1537,7 @@
       });
 
       document.getElementById('importStatus').textContent = `Added ${added}, skipped ${skipped} dupes`;
+      renderFrontAlphabetBar();
       renderCurrentPage();
       renderAdminList();
       showToast(`Imported ${added} videos! Click Publish Live.`);
@@ -1498,6 +1644,7 @@
           STATE.videos = STATE.videos
             .filter(item => String(item.id) !== String(btn.dataset.del))
             .map((item, i) => ({ ...item, orderIndex: i }));
+          renderFrontAlphabetBar();
           renderCurrentPage();
           renderAdminList();
         });
@@ -1586,6 +1733,7 @@
     document.getElementById('adminSearchInput').addEventListener('input', renderAdminList);
     document.getElementById('clearAllBtn').addEventListener('click', () => {
       STATE.videos = [];
+      renderFrontAlphabetBar();
       renderCurrentPage();
       renderAdminList();
       showToast('Cleared all videos from preview list.');
@@ -1623,6 +1771,7 @@
       openAdmin();
     }
 
+    renderFrontAlphabetBar();
     loadInitialVideos();
   </script>
 
