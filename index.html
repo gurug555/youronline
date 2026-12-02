@@ -151,16 +151,16 @@
           <div id="categoriesDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></div>
         </section>
 
-        <!-- Dedicated Tags Directory Page -->
+        <!-- Dedicated Tags Directory Page (A-Z List) -->
         <section id="tagsDirectorySection" class="hidden mb-10 space-y-5">
           <div class="flex items-center justify-between gap-3 flex-wrap border-b border-slate-800 pb-3">
             <div>
-              <h1 class="text-xl sm:text-2xl font-bold text-white">All Tags</h1>
-              <p class="text-xs text-slate-400 mt-0.5">Select any tag to view all matching videos on a dedicated page</p>
+              <h1 class="text-xl sm:text-2xl font-bold text-white">All Tags (A–Z)</h1>
+              <p class="text-xs text-slate-400 mt-0.5">Browse all tags alphabetically and click any tag to view matching videos</p>
             </div>
             <a href="index.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition">← Back to Home</a>
           </div>
-          <div id="tagsDirectoryGrid" class="flex flex-wrap gap-2.5"></div>
+          <div id="tagsDirectoryGrid" class="space-y-5"></div>
         </section>
 
         <!-- Dedicated Watch Page -->
@@ -774,7 +774,6 @@
 
     function getCategoryStats() {
       const map = new Map();
-      // Initialize all 36 approved categories so page never shows blank
       APPROVED_CATEGORIES.forEach(cat => {
         map.set(cat, { name: cat, count: 0, thumb: FALLBACK_SVG });
       });
@@ -794,7 +793,6 @@
         });
       });
 
-      // Active categories with videos first (sorted by count), then remaining A-Z
       return Array.from(map.values()).sort((a, b) => {
         if (b.count !== a.count) return b.count - a.count;
         return a.name.localeCompare(b.name);
@@ -809,7 +807,7 @@
         });
       });
       return Array.from(counts.entries())
-        .sort((a, b) => b[1] - a[1])
+        .sort((a, b) => a[0].localeCompare(b[0], undefined, { sensitivity: 'base' }))
         .map(([tag, count]) => ({ tag, count }));
     }
 
@@ -861,7 +859,7 @@
     }
 
     function renderTagsPage() {
-      document.title = 'Tags — yourpo.online';
+      document.title = 'Tags (A–Z) — yourpo.online';
       document.getElementById('tagsDirectorySection').classList.remove('hidden');
       document.getElementById('categoriesDirectorySection').classList.add('hidden');
       document.getElementById('watchSection').classList.add('hidden');
@@ -874,11 +872,33 @@
         grid.innerHTML = '<p class="text-sm text-slate-400">No tags available yet.</p>';
         return;
       }
-      grid.innerHTML = tags.map(item => `
-        <a href="${escapeHtml(buildPageUrl({ tag: item.tag }))}" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-brand-600 text-slate-200 hover:text-white border border-slate-700 hover:border-brand-500 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-full transition">
-          <span>#${escapeHtml(item.tag)}</span>
-          <span class="bg-slate-800 text-slate-300 text-[11px] px-2 py-0.5 rounded-full">${item.count}</span>
-        </a>
+
+      const groups = new Map();
+      tags.forEach(item => {
+        const firstChar = item.tag.trim().charAt(0).toUpperCase();
+        const letter = /^[A-Z]$/.test(firstChar) ? firstChar : '#';
+        if (!groups.has(letter)) groups.set(letter, []);
+        groups.get(letter).push(item);
+      });
+
+      grid.innerHTML = Array.from(groups.entries()).map(([letter, list]) => `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-4 py-2 bg-slate-800/70 border-b border-slate-800 flex items-center justify-between">
+            <span class="text-sm font-bold text-brand-400">${letter}</span>
+            <span class="text-[11px] text-slate-400">${list.length} tag${list.length > 1 ? 's' : ''}</span>
+          </div>
+          <ul class="divide-y divide-slate-800/70">
+            ${list.map(item => `
+              <li>
+                <a href="${escapeHtml(buildPageUrl({ tag: item.tag }))}"
+                   class="flex items-center justify-between px-4 py-2.5 text-xs sm:text-sm text-slate-200 hover:bg-slate-800/80 hover:text-white transition">
+                  <span class="font-medium">#${escapeHtml(item.tag)}</span>
+                  <span class="bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">${item.count}</span>
+                </a>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
       `).join('');
     }
 
