@@ -151,16 +151,16 @@
           <div id="categoriesDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></div>
         </section>
 
-        <!-- Dedicated Tags Directory Page (A-Z List) -->
-        <section id="tagsDirectorySection" class="hidden mb-10 space-y-5">
+        <!-- Dedicated Tags Directory Page (Compact Single-Page A-Z Grid) -->
+        <section id="tagsDirectorySection" class="hidden mb-10 space-y-4">
           <div class="flex items-center justify-between gap-3 flex-wrap border-b border-slate-800 pb-3">
             <div>
               <h1 class="text-xl sm:text-2xl font-bold text-white">All Tags (A–Z)</h1>
-              <p class="text-xs text-slate-400 mt-0.5">Browse all tags alphabetically and click any tag to view matching videos</p>
+              <p class="text-xs text-slate-400 mt-0.5">Browse all tags alphabetically on one page</p>
             </div>
             <a href="index.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition">← Back to Home</a>
           </div>
-          <div id="tagsDirectoryGrid" class="space-y-5"></div>
+          <div id="tagsDirectoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2.5"></div>
         </section>
 
         <!-- Dedicated Watch Page -->
@@ -562,7 +562,7 @@
       if (afterStudio.includes(' - ')) {
         const actorsPart = afterStudio.split(' - ')[0];
         return actorsPart
-          .split(/,|&|\band\b/i)
+          .split(/,|&|and/i)
           .map(a => a.replace(/_/g, ' ').trim())
           .filter(a => a.length > 1 && a.length < 40)
           .map(name => ({ name, image: '' }));
@@ -869,7 +869,7 @@
       const tags = getTagStats();
       const grid = document.getElementById('tagsDirectoryGrid');
       if (!tags.length) {
-        grid.innerHTML = '<p class="text-sm text-slate-400">No tags available yet.</p>';
+        grid.innerHTML = '<p class="text-sm text-slate-400 col-span-full">No tags available yet.</p>';
         return;
       }
 
@@ -882,18 +882,18 @@
       });
 
       grid.innerHTML = Array.from(groups.entries()).map(([letter, list]) => `
-        <div class="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden">
-          <div class="px-4 py-2 bg-slate-800/70 border-b border-slate-800 flex items-center justify-between">
-            <span class="text-sm font-bold text-brand-400">${letter}</span>
-            <span class="text-[11px] text-slate-400">${list.length} tag${list.length > 1 ? 's' : ''}</span>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 flex flex-col">
+          <div class="flex items-center justify-between pb-1 mb-1 border-b border-slate-800">
+            <span class="text-xs font-extrabold text-brand-400">${letter}</span>
+            <span class="text-[10px] text-slate-500">${list.length}</span>
           </div>
-          <ul class="divide-y divide-slate-800/70">
+          <ul class="space-y-0.5">
             ${list.map(item => `
               <li>
                 <a href="${escapeHtml(buildPageUrl({ tag: item.tag }))}"
-                   class="flex items-center justify-between px-4 py-2.5 text-xs sm:text-sm text-slate-200 hover:bg-slate-800/80 hover:text-white transition">
-                  <span class="font-medium">#${escapeHtml(item.tag)}</span>
-                  <span class="bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">${item.count}</span>
+                   class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 rounded text-[11px] sm:text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                  <span class="truncate">#${escapeHtml(item.tag)}</span>
+                  <span class="text-[10px] text-slate-500 shrink-0">${item.count}</span>
                 </a>
               </li>
             `).join('')}
@@ -1332,7 +1332,8 @@
     }
 
     function parseCsvText(text) {
-      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      const lines = text.split(/?
+/).filter(l => l.trim().length > 0);
       if (lines.length < 2) return [];
       const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
       const rows = [];
