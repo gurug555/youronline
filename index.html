@@ -69,7 +69,7 @@
           <input
             id="searchInput"
             type="search"
-            placeholder="Search videos, performers, studios..."
+            placeholder="Search videos, stars, studios..."
             class="w-full bg-slate-800/90 text-slate-100 placeholder-slate-400 text-sm rounded-full pl-4 pr-10 py-2 border border-slate-700 focus:outline-none focus:border-brand-500 transition"
           />
           <button type="submit" aria-label="Search" class="absolute right-3.5 top-2 text-slate-400 hover:text-white text-sm">🔍</button>
@@ -82,8 +82,8 @@
           <a id="navCategoriesBtn" href="index.html?tab=categories" class="nav-tab-btn bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium px-3 py-1.5 rounded-full transition">
             Categories
           </a>
-          <a id="navTagsBtn" href="index.html?tab=tags" class="nav-tab-btn bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium px-3 py-1.5 rounded-full transition">
-            Tags
+          <a id="navStarsBtn" href="index.html?tab=stars" class="nav-tab-btn bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium px-3 py-1.5 rounded-full transition">
+            Stars
           </a>
         </nav>
       </div>
@@ -113,39 +113,14 @@
         <span>📂 Categories</span>
         <span class="text-xs text-slate-400">→</span>
       </a>
-      <a id="mobileTagsLink" href="index.html?tab=tags" class="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-100 text-sm font-medium border border-slate-700/70 transition">
-        <span>🏷️ Tags</span>
+      <a id="mobileStarsLink" href="index.html?tab=stars" class="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-100 text-sm font-medium border border-slate-700/70 transition">
+        <span>⭐ Stars</span>
         <span class="text-xs text-slate-400">→</span>
       </a>
       <button id="mobileOpenAdminBtn" type="button" class="hidden items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-emerald-700/90 hover:bg-emerald-600 text-white text-sm font-semibold border border-emerald-500/40 transition">
         <span>🛠️ Admin Studio</span>
         <span class="text-xs text-emerald-100">Unlock</span>
       </button>
-    </div>
-
-    <!-- Front A-Z Alphabet Strip Bar (Always Accessible on Front) -->
-    <div class="bg-slate-950/95 border-t border-slate-800/80">
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">🏷️ Tags A–Z:</span>
-        <div id="frontAlphabetBar" class="flex items-center gap-1 shrink-0"></div>
-        <button id="closeAlphaDrawerBtn" type="button" class="hidden ml-auto text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700 shrink-0 transition">
-          ✕ Close
-        </button>
-      </div>
-      <!-- Expandable Mini Tab Panel for Selected Letter Tags -->
-      <div id="frontAlphaDrawer" class="hidden border-t border-slate-800 bg-slate-900/98 shadow-2xl">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span id="alphaDrawerLetterBadge" class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-brand-600 text-white text-xs font-extrabold">A</span>
-              <span id="alphaDrawerTitle" class="text-xs sm:text-sm font-semibold text-white">Tags starting with A</span>
-              <span id="alphaDrawerCount" class="text-[11px] text-slate-400"></span>
-            </div>
-            <a href="index.html?tab=tags" class="text-[11px] text-brand-400 hover:underline">View All Tags →</a>
-          </div>
-          <div id="alphaDrawerTagsList" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
-        </div>
-      </div>
     </div>
   </header>
 
@@ -176,17 +151,17 @@
           <div id="categoriesDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></div>
         </section>
 
-        <!-- Dedicated Tags Directory Page (Interactive A-Z Tabs + List) -->
-        <section id="tagsDirectorySection" class="hidden mb-10 space-y-4">
+        <!-- Dedicated Stars Directory Page (Interactive A-Z Tabs + Avatar Cards) -->
+        <section id="starsDirectorySection" class="hidden mb-10 space-y-4">
           <div class="flex items-center justify-between gap-3 flex-wrap border-b border-slate-800 pb-3">
             <div>
-              <h1 class="text-xl sm:text-2xl font-bold text-white">All Tags (A–Z)</h1>
-              <p class="text-xs text-slate-400 mt-0.5">Click any letter tab to filter tags alphabetically</p>
+              <h1 class="text-xl sm:text-2xl font-bold text-white">All Stars (A–Z)</h1>
+              <p class="text-xs text-slate-400 mt-0.5">Click any letter tab or star to view their videos</p>
             </div>
             <a href="index.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition">← Back to Home</a>
           </div>
-          <div id="tagsPageLetterTabs" class="flex flex-wrap gap-1.5"></div>
-          <div id="tagsDirectoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2.5"></div>
+          <div id="starsPageLetterTabs" class="flex flex-wrap gap-1.5"></div>
+          <div id="starsDirectoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
         </section>
 
         <!-- Dedicated Watch Page -->
@@ -208,10 +183,10 @@
                 </div>
               </div>
 
-              <!-- Performers Row (with Avatar Pics) -->
+              <!-- Stars / Performers Row (with Avatar Pics) -->
               <div id="watchPerformersWrapper" class="hidden pt-2 border-t border-slate-800/70">
                 <div class="flex flex-wrap items-center gap-2.5">
-                  <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-1">Performers:</span>
+                  <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-1">Stars:</span>
                   <div id="watchPerformers" class="flex flex-wrap items-center gap-2.5"></div>
                 </div>
               </div>
@@ -288,7 +263,7 @@
       </div>
 
       <!-- Zone 5: 160x600 Sidebar Banner Ad -->
-      <aside class="ad-box-isolated hidden lg:flex flex-col items-center justify-center shrink-0 w-[176px] min-h-[612px] sticky top-28 bg-slate-900/60 border border-slate-800 rounded-xl p-1.5 overflow-hidden">
+      <aside class="ad-box-isolated hidden lg:flex flex-col items-center justify-center shrink-0 w-[176px] min-h-[612px] sticky top-24 bg-slate-900/60 border border-slate-800 rounded-xl p-1.5 overflow-hidden">
         <script>
           atOptions = {
             'key' : '58b8868202e44dc8ea861ccc8d62b9c7',
@@ -518,8 +493,7 @@
       sortBy: URL_PARAMS.get('sort') || 'date',
       page: Math.max(1, parseInt(URL_PARAMS.get('page') || '1', 10) || 1),
       perPage: 24,
-      selectedAlphaLetter: null,
-      tagsPageLetter: 'ALL'
+      starsPageLetter: 'ALL'
     };
 
     const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
@@ -781,7 +755,6 @@
 
     function applyVideoList(list) {
       STATE.videos = list.map((v, idx) => normalizeVideoItem(v, idx));
-      renderFrontAlphabetBar();
       renderCurrentPage();
     }
 
@@ -829,119 +802,51 @@
       });
     }
 
-    function getTagStats() {
-      const counts = new Map();
+    function getStarStats() {
+      const map = new Map();
       STATE.videos.forEach(v => {
-        (v.tags || []).forEach(t => {
-          counts.set(t, (counts.get(t) || 0) + 1);
+        (v.performers || []).forEach(p => {
+          const cleanName = String(p.name || '').trim();
+          if (!cleanName) return;
+          const key = cleanName.toLowerCase();
+          if (!map.has(key)) {
+            map.set(key, { name: cleanName, image: p.image || '', count: 0 });
+          }
+          const entry = map.get(key);
+          if (!entry.image && p.image) entry.image = p.image;
+          entry.count++;
         });
       });
-      return Array.from(counts.entries())
-        .sort((a, b) => a[0].localeCompare(b[0], undefined, { sensitivity: 'base' }))
-        .map(([tag, count]) => ({ tag, count }));
+      return Array.from(map.values())
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     }
 
-    function getTagsGroupedByLetter() {
-      const tags = getTagStats();
+    function getStarsGroupedByLetter() {
+      const stars = getStarStats();
       const groups = new Map();
       ALPHABET_LETTERS.forEach(l => groups.set(l, []));
-      tags.forEach(item => {
-        const firstChar = item.tag.trim().charAt(0).toUpperCase();
+      stars.forEach(item => {
+        const firstChar = item.name.trim().charAt(0).toUpperCase();
         const letter = /^[A-Z]$/.test(firstChar) ? firstChar : '#';
         groups.get(letter).push(item);
       });
       return groups;
     }
 
-    // Front A-Z Bar + Mini Tab Drawer
-    function renderFrontAlphabetBar() {
-      const bar = document.getElementById('frontAlphabetBar');
-      if (!bar) return;
-      const groups = getTagsGroupedByLetter();
-
-      bar.innerHTML = ALPHABET_LETTERS.map(letter => {
-        const list = groups.get(letter) || [];
-        const hasTags = list.length > 0;
-        const isSelected = STATE.selectedAlphaLetter === letter;
-        let cls = 'w-6 h-6 rounded text-[11px] font-bold transition flex items-center justify-center shrink-0 ';
-        if (isSelected) {
-          cls += 'bg-brand-600 text-white shadow';
-        } else if (hasTags) {
-          cls += 'bg-slate-800 hover:bg-brand-600 text-slate-200 hover:text-white border border-slate-700/80 cursor-pointer';
-        } else {
-          cls += 'bg-slate-900/50 text-slate-600 border border-slate-800/60 cursor-not-allowed';
-        }
-        return `<button type="button" data-alpha="${letter}" ${hasTags ? '' : 'disabled'} class="${cls}" title="${hasTags ? `${list.length} tag(s)` : 'No tags'}">${letter}</button>`;
-      }).join('');
-
-      bar.querySelectorAll('button[data-alpha]:not([disabled])').forEach(btn => {
-        btn.addEventListener('click', e => {
-          e.stopPropagation();
-          const letter = btn.dataset.alpha;
-          if (STATE.selectedAlphaLetter === letter) {
-            closeFrontAlphaDrawer();
-          } else {
-            openFrontAlphaDrawer(letter);
-          }
-        });
-      });
+    function getStarAvatarSrc(star) {
+      if (isSafeUrl(star.image, true)) return escapeHtml(star.image);
+      return `${ASSET_BASE}performers/${getPerformerSlug(star.name)}.jpg`;
     }
-
-    function openFrontAlphaDrawer(letter) {
-      STATE.selectedAlphaLetter = letter;
-      renderFrontAlphabetBar();
-
-      const groups = getTagsGroupedByLetter();
-      const list = groups.get(letter) || [];
-      const drawer = document.getElementById('frontAlphaDrawer');
-      const closeBtn = document.getElementById('closeAlphaDrawerBtn');
-
-      document.getElementById('alphaDrawerLetterBadge').textContent = letter;
-      document.getElementById('alphaDrawerTitle').textContent =
-        letter === '#' ? 'Tags starting with Numbers / Symbols' : `Tags starting with "${letter}"`;
-      document.getElementById('alphaDrawerCount').textContent = `(${list.length})`;
-
-      const listBox = document.getElementById('alphaDrawerTagsList');
-      listBox.innerHTML = list.map(item => `
-        <a href="${escapeHtml(buildPageUrl({ tag: item.tag }))}"
-           class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-brand-600 text-slate-200 hover:text-white border border-slate-700 hover:border-brand-500 text-xs font-medium px-2.5 py-1 rounded-full transition">
-          <span>#${escapeHtml(item.tag)}</span>
-          <span class="bg-slate-900/90 text-slate-400 text-[10px] px-1.5 py-0.2 rounded-full">${item.count}</span>
-        </a>
-      `).join('');
-
-      drawer.classList.remove('hidden');
-      closeBtn.classList.remove('hidden');
-    }
-
-    function closeFrontAlphaDrawer() {
-      STATE.selectedAlphaLetter = null;
-      renderFrontAlphabetBar();
-      document.getElementById('frontAlphaDrawer').classList.add('hidden');
-      document.getElementById('closeAlphaDrawerBtn').classList.add('hidden');
-    }
-
-    document.getElementById('closeAlphaDrawerBtn').addEventListener('click', closeFrontAlphaDrawer);
-
-    document.addEventListener('click', e => {
-      const drawer = document.getElementById('frontAlphaDrawer');
-      const bar = document.getElementById('frontAlphabetBar');
-      if (drawer && !drawer.classList.contains('hidden') &&
-          !drawer.contains(e.target) &&
-          bar && !bar.contains(e.target)) {
-        closeFrontAlphaDrawer();
-      }
-    });
 
     function updateNavButtons() {
       const activeTab = STATE.tab === 'categories' || STATE.filterType === 'category'
         ? 'categories'
-        : (STATE.tab === 'tags' || STATE.filterType === 'tag' ? 'tags' : 'home');
+        : (STATE.tab === 'stars' || STATE.filterType === 'performer' ? 'stars' : 'home');
 
       const map = {
         home: document.getElementById('navHomeBtn'),
         categories: document.getElementById('navCategoriesBtn'),
-        tags: document.getElementById('navTagsBtn')
+        stars: document.getElementById('navStarsBtn')
       };
       Object.entries(map).forEach(([key, btn]) => {
         if (!btn) return;
@@ -955,7 +860,7 @@
     function renderCategoriesPage() {
       document.title = 'Categories — yourpo.online';
       document.getElementById('categoriesDirectorySection').classList.remove('hidden');
-      document.getElementById('tagsDirectorySection').classList.add('hidden');
+      document.getElementById('starsDirectorySection').classList.add('hidden');
       document.getElementById('watchSection').classList.add('hidden');
       document.getElementById('videoListingSection').classList.add('hidden');
       document.getElementById('paginationBar').innerHTML = '';
@@ -980,22 +885,23 @@
       `).join('');
     }
 
-    function renderTagsPage() {
-      document.title = 'Tags (A–Z) — yourpo.online';
-      document.getElementById('tagsDirectorySection').classList.remove('hidden');
+    function renderStarsPage() {
+      document.title = 'Stars (A–Z) — yourpo.online';
+      document.getElementById('starsDirectorySection').classList.remove('hidden');
       document.getElementById('categoriesDirectorySection').classList.add('hidden');
       document.getElementById('watchSection').classList.add('hidden');
       document.getElementById('videoListingSection').classList.add('hidden');
       document.getElementById('paginationBar').innerHTML = '';
 
-      const groups = getTagsGroupedByLetter();
-      const tabsBar = document.getElementById('tagsPageLetterTabs');
-      const grid = document.getElementById('tagsDirectoryGrid');
+      const groups = getStarsGroupedByLetter();
+      const allStars = getStarStats();
+      const tabsBar = document.getElementById('starsPageLetterTabs');
+      const grid = document.getElementById('starsDirectoryGrid');
 
       const tabLetters = ['ALL', ...ALPHABET_LETTERS];
       tabsBar.innerHTML = tabLetters.map(l => {
-        const count = l === 'ALL' ? getTagStats().length : (groups.get(l) || []).length;
-        const active = STATE.tagsPageLetter === l;
+        const count = l === 'ALL' ? allStars.length : (groups.get(l) || []).length;
+        const active = STATE.starsPageLetter === l;
         return `
           <button type="button" data-tab-letter="${l}" ${count === 0 && l !== 'ALL' ? 'disabled' : ''}
                   class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
@@ -1012,38 +918,34 @@
 
       tabsBar.querySelectorAll('button[data-tab-letter]:not([disabled])').forEach(btn => {
         btn.addEventListener('click', () => {
-          STATE.tagsPageLetter = btn.dataset.tabLetter;
-          renderTagsPage();
+          STATE.starsPageLetter = btn.dataset.tabLetter;
+          renderStarsPage();
         });
       });
 
-      const entriesToShow = Array.from(groups.entries()).filter(([letter, list]) =>
-        list.length > 0 && (STATE.tagsPageLetter === 'ALL' || STATE.tagsPageLetter === letter)
-      );
+      const starsToShow = STATE.starsPageLetter === 'ALL'
+        ? allStars
+        : (groups.get(STATE.starsPageLetter) || []);
 
-      if (!entriesToShow.length) {
-        grid.innerHTML = '<p class="text-sm text-slate-400 col-span-full">No tags available yet.</p>';
+      if (!starsToShow.length) {
+        grid.innerHTML = '<p class="text-sm text-slate-400 col-span-full">No stars available yet.</p>';
         return;
       }
 
-      grid.innerHTML = entriesToShow.map(([letter, list]) => `
-        <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 flex flex-col">
-          <div class="flex items-center justify-between pb-1 mb-1 border-b border-slate-800">
-            <span class="text-xs font-extrabold text-brand-400">${letter}</span>
-            <span class="text-[10px] text-slate-500">${list.length}</span>
+      grid.innerHTML = starsToShow.map(star => `
+        <a href="${escapeHtml(buildPageUrl({ performer: star.name }))}"
+           class="group bg-slate-900/90 border border-slate-800 hover:border-brand-500/60 rounded-xl p-3 flex flex-col items-center text-center gap-2 transition">
+          <img src="${getStarAvatarSrc(star)}"
+               alt="${escapeHtml(star.name)}"
+               loading="lazy"
+               data-perf-name="${escapeHtml(star.name)}"
+               onerror="handlePerformerImgError(this, this.dataset.perfName);"
+               class="w-16 h-16 rounded-full object-cover border-2 border-slate-700 group-hover:border-brand-500 transition bg-slate-950" />
+          <div class="min-w-0 w-full">
+            <p class="text-xs sm:text-sm font-semibold text-slate-100 group-hover:text-brand-400 truncate transition">${escapeHtml(star.name)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${star.count} video${star.count > 1 ? 's' : ''}</p>
           </div>
-          <ul class="space-y-0.5">
-            ${list.map(item => `
-              <li>
-                <a href="${escapeHtml(buildPageUrl({ tag: item.tag }))}"
-                   class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 rounded text-[11px] sm:text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                  <span class="truncate">#${escapeHtml(item.tag)}</span>
-                  <span class="text-[10px] text-slate-500 shrink-0">${item.count}</span>
-                </a>
-              </li>
-            `).join('')}
-          </ul>
-        </div>
+        </a>
       `).join('');
     }
 
@@ -1262,16 +1164,13 @@
       document.getElementById('watchViewsBadge').classList.toggle('hidden', !(video.views > 0));
       document.getElementById('watchViewsVal').textContent = `${formatViews(video.views)} views`;
 
-      // 1. Render Performers with Avatar Photo
+      // 1. Render Stars with Avatar Photo
       const perfWrap = document.getElementById('watchPerformersWrapper');
       const perfBox = document.getElementById('watchPerformers');
       if (video.performers && video.performers.length > 0) {
         perfWrap.classList.remove('hidden');
         perfBox.innerHTML = video.performers.map(p => {
-          const slug = getPerformerSlug(p.name);
-          const initialSrc = isSafeUrl(p.image, true)
-            ? escapeHtml(p.image)
-            : `${ASSET_BASE}performers/${slug}.jpg`;
+          const initialSrc = getStarAvatarSrc(p);
           const perfUrl = escapeHtml(buildPageUrl({ performer: p.name }));
 
           return `
@@ -1358,13 +1257,13 @@
         renderCategoriesPage();
         return;
       }
-      if (STATE.tab === 'tags') {
-        renderTagsPage();
+      if (STATE.tab === 'stars') {
+        renderStarsPage();
         return;
       }
 
       document.getElementById('categoriesDirectorySection').classList.add('hidden');
-      document.getElementById('tagsDirectorySection').classList.add('hidden');
+      document.getElementById('starsDirectorySection').classList.add('hidden');
 
       if (STATE.activeVideoId) {
         const found = STATE.videos.find(v => String(v.id) === String(STATE.activeVideoId));
@@ -1537,7 +1436,6 @@
       });
 
       document.getElementById('importStatus').textContent = `Added ${added}, skipped ${skipped} dupes`;
-      renderFrontAlphabetBar();
       renderCurrentPage();
       renderAdminList();
       showToast(`Imported ${added} videos! Click Publish Live.`);
@@ -1644,7 +1542,6 @@
           STATE.videos = STATE.videos
             .filter(item => String(item.id) !== String(btn.dataset.del))
             .map((item, i) => ({ ...item, orderIndex: i }));
-          renderFrontAlphabetBar();
           renderCurrentPage();
           renderAdminList();
         });
@@ -1733,7 +1630,6 @@
     document.getElementById('adminSearchInput').addEventListener('input', renderAdminList);
     document.getElementById('clearAllBtn').addEventListener('click', () => {
       STATE.videos = [];
-      renderFrontAlphabetBar();
       renderCurrentPage();
       renderAdminList();
       showToast('Cleared all videos from preview list.');
@@ -1771,7 +1667,6 @@
       openAdmin();
     }
 
-    renderFrontAlphabetBar();
     loadInitialVideos();
   </script>
 
