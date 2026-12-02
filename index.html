@@ -1010,21 +1010,48 @@
       return sorted;
     }
 
+    function getRelatedVideosForActive(items) {
+      const activeVid = STATE.videos.find(v => String(v.id) === String(STATE.activeVideoId));
+      if (!activeVid || STATE.sortBy !== 'date') {
+        return items.slice(0, 8);
+      }
+      const activePerfs = new Set((activeVid.performers || []).map(p => p.name.toLowerCase()));
+      const activeCats = new Set((activeVid.categories || []).map(c => c.toLowerCase()));
+      const activeTags = new Set((activeVid.tags || []).map(t => t.toLowerCase()));
+
+      const scored = items.map(v => {
+        let score = 0;
+        (v.performers || []).forEach(p => { if (activePerfs.has(p.name.toLowerCase())) score += 5; });
+        (v.categories || []).forEach(c => { if (activeCats.has(c.toLowerCase())) score += 3; });
+        (v.tags || []).forEach(t => { if (activeTags.has(t.toLowerCase())) score += 1; });
+        return { v, score };
+      });
+
+      scored.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return (Number(a.v.orderIndex ?? 0)) - (Number(b.v.orderIndex ?? 0));
+      });
+      return scored.slice(0, 8).map(x => x.v);
+    }
+
     function renderGrid() {
       updateFilterBadge();
       document.getElementById('videoListingSection').classList.remove('hidden');
 
       const items = getFilteredAndSortedVideos();
+      const isWatchPage = Boolean(STATE.activeVideoId);
       const total = items.length;
       const totalPages = Math.max(1, Math.ceil(total / STATE.perPage));
       if (STATE.page > totalPages) STATE.page = totalPages;
 
       const start = (STATE.page - 1) * STATE.perPage;
-      const pageItems = items.slice(start, start + STATE.perPage);
+      const pageItems = isWatchPage
+        ? getRelatedVideosForActive(items)
+        : items.slice(start, start + STATE.perPage);
 
       let headingText = 'Latest Videos';
-      if (STATE.activeVideoId) {
-        headingText = 'More Videos';
+      if (isWatchPage) {
+        headingText = 'Related Videos';
       } else if (STATE.search.trim()) {
         headingText = `Search Results for "${STATE.search.trim()}"`;
       } else if (STATE.filterType === 'performer') {
@@ -1087,7 +1114,11 @@
         `;
       }).join('');
 
-      renderPagination(totalPages);
+      if (isWatchPage) {
+        document.getElementById('paginationBar').innerHTML = '';
+      } else {
+        renderPagination(totalPages);
+      }
     }
 
     function getCurrentListingParams(targetPage) {
@@ -1104,7 +1135,7 @@
 
     function renderPagination(totalPages) {
       const bar = document.getElementById('paginationBar');
-      if (totalPages <= 1) {
+      if (STATE.activeVideoId || totalPages <= 1) {
         bar.innerHTML = '';
         return;
       }
