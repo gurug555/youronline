@@ -562,7 +562,7 @@
       if (afterStudio.includes(' - ')) {
         const actorsPart = afterStudio.split(' - ')[0];
         return actorsPart
-          .split(/,|&|and/i)
+          .split(/,|&|\band\b/i)
           .map(a => a.replace(/_/g, ' ').trim())
           .filter(a => a.length > 1 && a.length < 40)
           .map(name => ({ name, image: '' }));
@@ -1332,8 +1332,7 @@
     }
 
     function parseCsvText(text) {
-      const lines = text.split(/?
-/).filter(l => l.trim().length > 0);
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
       if (lines.length < 2) return [];
       const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
       const rows = [];
